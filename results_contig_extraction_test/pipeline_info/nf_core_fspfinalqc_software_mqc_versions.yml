@@ -1,7 +1,0 @@
-CONTIGLISTCREATION:
-  gawk: 5.4.1
-SEQTK_SUBSEQ:
-  seqtk: 1.4-r122
-Workflow:
-    nf-core/fspfinalqc: v1.0.0dev
-    Nextflow: 26.10.7

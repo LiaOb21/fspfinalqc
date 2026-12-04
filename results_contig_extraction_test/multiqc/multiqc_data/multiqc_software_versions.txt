@@ -1,4 +1,0 @@
-Sample	gawk	seqtk	nf-core/fspfinalqc	Nextflow
-CONTIGLISTCREATION	5.4.1			
-SEQTK_SUBSEQ		1.4-r122		
-Workflow			v1.0.0dev	26.10.7
