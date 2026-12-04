@@ -4,7 +4,7 @@ process CONTIGLISTCREATION {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'oras://community.wave.seqera.io/library/gawk:5.4.1--2c85b98809d03f7f' :
+        'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/44/444030c2153b24c9ff3632f2d69618dcae20ea41d442b182d536965997427ffc/data' :
         'community.wave.seqera.io/library/gawk:5.4.1--ad0937af1dba8a35' }"
 
     input:
@@ -20,11 +20,11 @@ process CONTIGLISTCREATION {
     script:
     prefix = task.ext.prefix ?: "${meta.id}"
     """
-        {
-        awk -F',' 'NR>1 && \$9 != "" {gsub(/"/,"",\$9); print \$9}' ${taxonomy_csv}
-        awk -F',' 'NR>1 && \$9 != "" {gsub(/"/,"",\$9); print \$9}' ${core_csv}
-        awk -F'\t' '!/^#/ && \$3 != "" {print \$3}' ${busco_full_table}
-    }   | LC_ALL=C sort -u > ${prefix}_contig_ids.txt
+    {
+        awk -F',' '{gsub(/"/,"")} NR==1 {for (i=1; i<=NF; i++) if (\$i=="id") c=i; next} \$c!="" {print \$c}' ${taxonomy_csv}
+        awk -F',' '{gsub(/"/,"")} NR==1 {for (i=1; i<=NF; i++) if (\$i=="id") c=i; next} \$c!="" {print \$c}' ${core_csv}
+        awk -F'\\t' '/^# Busco id/ {sub(/^# /,""); for (i=1; i<=NF; i++) if (\$i=="Sequence") c=i; next} /^#/ {next} \$c!="" {print \$c}' ${busco_full_table}
+    } | LC_ALL=C sort -u > ${prefix}_contig_ids.txt
     """
 
     stub:
@@ -33,4 +33,3 @@ process CONTIGLISTCREATION {
     touch ${prefix}_contig_ids.txt
     """
 }
-
