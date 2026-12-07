@@ -1,5 +1,7 @@
 include { CONTIGLISTCREATION      } from '../../../modules/local/contiglistcreation/main'
 include { SEQTK_SUBSEQ            } from '../../../modules/nf-core/seqtk/subseq/main'
+include { SEQTK_COMP              } from '../../../modules/nf-core/seqtk/comp/main'
+include { GAWK                    } from '../../../modules/nf-core/gawk/main'
 
 
 workflow DECONTAMINATED_CONTIG_EXTRACTION {
@@ -23,7 +25,18 @@ workflow DECONTAMINATED_CONTIG_EXTRACTION {
     // Extract retained contigs from the original assembly
     SEQTK_SUBSEQ(ch_seqtk_in.sequences, ch_seqtk_in.filter_list)
 
+    // from the decontaminated fasta, we need to obtain a bed file (needed downstream for samtools)
+    SEQTK_COMP( SEQTK_SUBSEQ.out.sequences )
+
+    // transform the seqtk output into a bed file
+    GAWK(
+        SEQTK_COMP.out.seqtk_stats.map { meta, tsv -> [ meta, tsv, 'bed' ] },
+        [],
+        false
+    )
+
     emit:
     contig_list = CONTIGLISTCREATION.out.contig_list
     decontaminated_fasta = SEQTK_SUBSEQ.out.sequences
+    decontaminated_bed = GAWK.out.output
 }
