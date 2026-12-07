@@ -51,7 +51,8 @@ workflow FSPFINALQC {
     //
     POLISHING(
         ch_samplesheet_fasta,
-        ch_samplesheet_reads_fasta
+        ch_samplesheet_reads_fasta,
+        DECONTAMINATED_CONTIG_EXTRACTION.out.decontaminated_bed
     )
 
     def ch_versions = channel.empty()

@@ -11,6 +11,7 @@ workflow POLISHING {
 //    ch_samplesheet // channel samplesheet: [[id:sample, genus, family, order, class, phylum, single_end:false], [sample_R1.fastp.fastq.gz, sample_R2.fastp.fastq.gz]]
     samplesheet_fasta // channel fasta: [[id:sample, genus, family, order, class, phylum, single_end:false], sample_corrected.fasta]
     samplesheet_reads_fasta // channel reads_fasta: [[id:sample, genus, family, order, class, phylum, single_end:false], [sample_R1.fastp.fastq.gz, sample_R2.fastp.fastq.gz], sample_corrected.fasta]
+    decontaminated_bed // channel bed: [[id:sample, genus, family, order, class, phylum, single_end:false], sample_corrected.bed]
 
     main:
     // bowtie2 build indexes the fasta file and has as input tuple val(meta), path(fasta). We can directly use ch_samplesheet_fasta
@@ -33,7 +34,19 @@ workflow POLISHING {
 
     BOWTIE2_ALIGN ( ch_align_input.reads, ch_align_input.index, ch_align_input.fasta, params.save_unaligned, params.sort_bam )
 
-//    SAMTOOLS_SORT ( ch_bam )
+    ch_view_input = BOWTIE2_ALIGN.out.bam
+        .join( decontaminated_bed )
+        .multiMap { meta, bam, bed ->
+            bam: [ meta, bam, [] ]
+            bed: [ meta, bed ]
+        }
+    SAMTOOLS_VIEW (
+        ch_view_input.bam,      // [ meta, bam, [] ]  -> no index needed for -L
+        [ [:], [], [] ],        // fasta, fai: not needed for BAM
+        [ [:], [] ],            // qname: not used
+        ch_view_input.bed,      // [ meta, bed ]
+        'bai'                      // index_format: don't index the output
+    )
 
 //    SAMTOOLS_INDEX ( SAMTOOLS_SORT.out.bam )
 
