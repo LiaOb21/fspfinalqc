@@ -204,5 +204,22 @@
         {
             "$ref": "#/$defs/generic_options"
         }
-    ]
+    ],
+    "properties": {
+        "save_unaligned": {
+            "type": "boolean"
+        },
+        "sort_bam": {
+            "type": "boolean",
+            "default": true
+        },
+        "bowtie2_extra_args": {
+            "type": "string",
+            "default": "--dovetail"
+        },
+        "samtools_view_extra_args": {
+            "type": "string",
+            "default": "-F 2304 -q 30 -f 2"
+        }
+    }
 }
