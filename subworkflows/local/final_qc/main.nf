@@ -30,6 +30,8 @@ workflow FINAL_QC {
 
     MERQURYFK_MERQURYFK ( ch_merqury_input, [[:],[]], [[:],[]] )
 
+    BUSCO_BUSCO ( corrected_fasta, params.busco_mode, params.busco_lineage, params.busco_lineages_path ?:[], params.busco_config_file ?:[], params.busco_clean_intermediates)
+
 //    SAMTOOLS_INDEX ( SAMTOOLS_SORT.out.bam )
 
     emit:
@@ -40,4 +42,5 @@ workflow FINAL_QC {
     quast    = QUAST.out.results.view {item -> "quast: ${item}" }
     fastk    = FASTK_FASTK.out.hist.view {item -> "fastk: ${item}" }
     merqury  = MERQURYFK_MERQURYFK.out.stats.view {item -> "merqury: ${item}" }
+    busco    = BUSCO_BUSCO.out.short_summaries_txt.view {item -> "busco: ${item}" }
 }
