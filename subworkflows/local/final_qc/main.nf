@@ -122,6 +122,14 @@ workflow FINAL_QC {
 
     SAMTOOLS_FLAGSTAT ( ch_samtools_coverage_input_bam )
 
+    // Run coverage_visualisation.py to visualise the coverage and flagstat metrics produced by samtools.
+    // Coverageviz needs a tuple with meta, samtools coverage output (txt) and samtools flagstat output (txt)
+    def ch_coverageviz_input = SAMTOOLS_COVERAGE.out.coverage
+        .join(SAMTOOLS_FLAGSTAT.out.flagstat)
+        .map { meta, coverage, flagstat -> [meta, coverage, flagstat] }
+
+    COVERAGEVIZ ( ch_coverageviz_input )
+
 
     // // Join all per-sample final QC outputs by meta.id
     // def ch_metrics_input = BUSCO_BUSCO.out.short_summaries_txt
