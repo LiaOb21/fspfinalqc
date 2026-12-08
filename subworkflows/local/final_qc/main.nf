@@ -177,16 +177,10 @@ workflow FINAL_QC {
 
 
     emit:
-    // TODO nf-core: edit emitted channels
-//    bam      = SAMTOOLS_SORT.out.bam           // channel: [ val(meta), [ bam ] ]
-//    bai      = SAMTOOLS_INDEX.out.bai          // channel: [ val(meta), [ bai ] ]
-//    csi      = SAMTOOLS_INDEX.out.csi          // channel: [ val(meta), [ csi ] ]
-    quast    = QUAST.out.results.view {item -> "quast: ${item}" }
-    fastk    = FASTK_FASTK.out.hist.view {item -> "fastk: ${item}" }
-    merqury  = MERQURYFK_MERQURYFK.out.stats.view {item -> "merqury: ${item}" }
-    busco    = BUSCO_BUSCO.out.short_summaries_txt.view {item -> "busco: ${item}" }
-    busco_specific = BUSCO_SPECIFIC.out.short_summaries_txt.view {item -> "busco_specific: ${item}" }
-    bowtie_bam = BOWTIE2_ALIGN_CORRECTED.out.bam.view {item -> "bowtie_bam: ${item}" }
-    pydamage_csv = PYDAMAGE_ANALYZE.out.csv.view {item -> "pydamage_csv: ${item}" }
-    assembly_metrics                                     = ch_all_metrics
+    merqury_images  = MERQURYFK_MERQURYFK.out.images.view {item -> "merqury: ${item}" }
+    pydamage_plots = PYDAMAGE_ANALYZE.out.plots.view {item -> "pydamage_plots: ${item}" }
+    coverageviz_plots = COVERAGEVIZ.out.png.view {item -> "coverageviz_plots: ${item}" }
+    assembly_metrics = ch_all_metrics
+    snail_plots = BLOBTK_SNAIL.out.images.view {item -> "snail_plots: ${item}" }
+
 }
