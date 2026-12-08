@@ -8,6 +8,7 @@ include { BOWTIE2_ALIGN as BOWTIE2_ALIGN_CORRECTED         } from '../../../modu
 include { SAMTOOLS_INDEX                                   } from '../../../modules/nf-core/samtools/index/main'
 include { PYDAMAGE_ANALYZE                                 } from '../../../modules/nf-core/pydamage/analyze/main'
 include { SAMTOOLS_COVERAGE                                } from '../../../modules/nf-core/samtools/coverage/main'
+include { SAMTOOLS_FLAGSTAT                                } from '../../../modules/nf-core/samtools/flagstat/main'
 include { COVERAGEVIZ                                      } from '../../../modules/local/coverageviz/main'
 include { EXTRACTASSEMBLYMETRICS                           } from '../../../modules/local/extractassemblymetrics/main'
 
@@ -118,6 +119,8 @@ workflow FINAL_QC {
         ch_samtools_coverage_input_bam,
         [ [:], [], [] ]    // fasta, fai: only needed for CRAM
     )
+
+    SAMTOOLS_FLAGSTAT ( ch_samtools_coverage_input_bam )
 
 
     // // Join all per-sample final QC outputs by meta.id
