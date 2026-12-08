@@ -7,6 +7,7 @@ include { BOWTIE2_BUILD as BOWTIE2_BUILD_CORRECTED         } from '../../../modu
 include { BOWTIE2_ALIGN as BOWTIE2_ALIGN_CORRECTED         } from '../../../modules/nf-core/bowtie2/align/main'
 //include { COVERAGEVIZ                                      } from '../../../modules/local/coverageviz/main'
 //include { EXTRACTASSEMBLYMETRICS                           } from '../../../modules/local/extractassemblymetrics/main'
+include { SAMTOOLS_INDEX                                      } from '../../../modules/nf-core/samtools/index/main'
 include { PYDAMAGE_ANALYZE                                  } from '../../../modules/nf-core/pydamage/analyze/main'
 
 
@@ -101,6 +102,14 @@ workflow FINAL_QC {
 
     BOWTIE2_ALIGN_CORRECTED ( ch_align_input.reads, ch_align_input.index, ch_align_input.fasta, params.save_unaligned, params.sort_bam )
 
+    SAMTOOLS_INDEX ( BOWTIE2_ALIGN_CORRECTED.out.bam )
+
+    def ch_pydamage_input = BOWTIE2_ALIGN_CORRECTED.out.bam
+        .join( SAMTOOLS_INDEX.out.index )
+        .view { item -> "pydamage_input: ${item}" } // to be removed
+
+    PYDAMAGE_ANALYZE ( ch_pydamage_input )
+
     emit:
     // TODO nf-core: edit emitted channels
 //    bam      = SAMTOOLS_SORT.out.bam           // channel: [ val(meta), [ bam ] ]
@@ -112,4 +121,5 @@ workflow FINAL_QC {
     busco    = BUSCO_BUSCO.out.short_summaries_txt.view {item -> "busco: ${item}" }
     busco_specific = BUSCO_SPECIFIC.out.short_summaries_txt.view {item -> "busco_specific: ${item}" }
     bowtie_bam = BOWTIE2_ALIGN_CORRECTED.out.bam.view {item -> "bowtie_bam: ${item}" }
+    pydamage_csv = PYDAMAGE_ANALYZE.out.csv.view {item -> "pydamage_csv: ${item}" }
 }
