@@ -3,8 +3,8 @@ include { FASTK_FASTK                                      } from '../../../modu
 include { MERQURYFK_MERQURYFK                              } from '../../../modules/nf-core/merquryfk/merquryfk/main'
 include { BUSCO_BUSCO                                      } from '../../../modules/nf-core/busco/busco/main'
 include { BUSCO_BUSCO as BUSCO_SPECIFIC                    } from '../../../modules/nf-core/busco/busco/main'
-include { BOWTIE2_BUILD                                    } from '../../../modules/nf-core/bowtie2/build/main'
-include { BOWTIE2_ALIGN                                    } from '../../../modules/nf-core/bowtie2/align/main'
+include { BOWTIE2_BUILD as BOWTIE2_BUILD_CORRECTED         } from '../../../modules/nf-core/bowtie2/build/main'
+include { BOWTIE2_ALIGN as BOWTIE2_ALIGN_CORRECTED         } from '../../../modules/nf-core/bowtie2/align/main'
 //include { COVERAGEVIZ                                      } from '../../../modules/local/coverageviz/main'
 //include { EXTRACTASSEMBLYMETRICS                           } from '../../../modules/local/extractassemblymetrics/main'
 include { PYDAMAGE_ANALYZE                                  } from '../../../modules/nf-core/pydamage/analyze/main'
@@ -80,6 +80,27 @@ workflow FINAL_QC {
         params.busco_clean_intermediates
     )
 
+    // bowtie2 build indexes the fasta file and has as input tuple val(meta), path(fasta).
+    BOWTIE2_BUILD_CORRECTED ( corrected_fasta )
+
+    // bowtie2 align aligns the reads to the reference and has as input:
+    // tuple val(meta), path(reads)
+    // tuple val(meta2), path(index)
+    // tuple val(meta3), path(fasta)
+    // val  save_unaligned
+    // val  sort_bam
+
+    def ch_align_input = samplesheet_reads
+        .join( corrected_fasta )
+        .join( BOWTIE2_BUILD_CORRECTED.out.index )   // [ meta, reads, fasta, index ]
+        .multiMap { meta, reads, fasta, index ->
+            reads: [ meta, reads ]
+            index: [ meta, index ]
+            fasta: [ meta, fasta ]
+        }
+
+    BOWTIE2_ALIGN_CORRECTED ( ch_align_input.reads, ch_align_input.index, ch_align_input.fasta, params.save_unaligned, params.sort_bam )
+
     emit:
     // TODO nf-core: edit emitted channels
 //    bam      = SAMTOOLS_SORT.out.bam           // channel: [ val(meta), [ bam ] ]
@@ -90,4 +111,5 @@ workflow FINAL_QC {
     merqury  = MERQURYFK_MERQURYFK.out.stats.view {item -> "merqury: ${item}" }
     busco    = BUSCO_BUSCO.out.short_summaries_txt.view {item -> "busco: ${item}" }
     busco_specific = BUSCO_SPECIFIC.out.short_summaries_txt.view {item -> "busco_specific: ${item}" }
+    bowtie_bam = BOWTIE2_ALIGN_CORRECTED.out.bam.view {item -> "bowtie_bam: ${item}" }
 }
