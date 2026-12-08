@@ -32,7 +32,53 @@ workflow FINAL_QC {
 
     BUSCO_BUSCO ( corrected_fasta, params.busco_mode, params.busco_lineage, params.busco_lineages_path ?:[], params.busco_config_file ?:[], params.busco_clean_intermediates)
 
-//    SAMTOOLS_INDEX ( SAMTOOLS_SORT.out.bam )
+    // Map samples to their best BUSCO database based on taxonomy
+    // BUSCO_SPECIFIC runs BUSCO with a specific lineage for each sample. The lineage is determined based on the sample metadata and the list of available lineages.
+    // we attempt to find the most specific available BUSCO database for each sample by walking down the taxonomic hierarchy (family → order → class → phylum).
+    // If no matching database is found at any level, we fall back to the lineage specified by params.busco_lineage.
+
+    // Load BUSCO lineages once
+    def busco_lineages_file = file(params.lineages_list_file)
+
+    def busco_lineages = busco_lineages_file
+        .readLines() as Set
+
+    def ext = "_${params.busco_db_extension}"
+    def fallback = params.busco_lineage
+
+    // Add lineage to each sample and split into synchronized channels
+    ch_assemblies_with_lineage = corrected_fasta
+        .map { meta, assembly ->
+            // Find best matching lineage for this sample
+            def lineage = ['genus', 'family', 'order', 'class', 'phylum']
+                .findResult { level ->
+                    def taxon = meta[level]
+                    if (!taxon) {
+                        log.info "  ${level}: not set"
+                        return null
+                    }
+                    def candidate = "${taxon.toLowerCase()}${ext}".toString()
+                    def found = candidate in busco_lineages
+                    found ? candidate : null
+                } ?: fallback
+
+            // Return tuple with lineage for splitting
+            tuple(meta, assembly, lineage)
+        }
+        .multiMap { meta, assembly, lineage ->
+            assemblies: tuple(meta, assembly)
+            lineages: lineage
+        }
+
+    // Specific BUSCO with per-sample lineage
+    BUSCO_SPECIFIC(
+        ch_assemblies_with_lineage.assemblies,
+        params.busco_mode,
+        ch_assemblies_with_lineage.lineages,
+        params.busco_lineages_path ?: [],
+        params.busco_config_file ?: [],
+        params.busco_clean_intermediates
+    )
 
     emit:
     // TODO nf-core: edit emitted channels
@@ -43,4 +89,5 @@ workflow FINAL_QC {
     fastk    = FASTK_FASTK.out.hist.view {item -> "fastk: ${item}" }
     merqury  = MERQURYFK_MERQURYFK.out.stats.view {item -> "merqury: ${item}" }
     busco    = BUSCO_BUSCO.out.short_summaries_txt.view {item -> "busco: ${item}" }
+    busco_specific = BUSCO_SPECIFIC.out.short_summaries_txt.view {item -> "busco_specific: ${item}" }
 }
