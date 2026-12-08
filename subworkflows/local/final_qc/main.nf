@@ -14,11 +14,13 @@ workflow FINAL_QC {
 
     take:
     corrected_fasta
-    samtools_filtered_reads
+    samplesheet_reads
 
     main:
 
     QUAST ( corrected_fasta, [ [], [] ], [ [], [] ] )
+
+    FASTK_FASTK ( samplesheet_reads )
 
 //    SAMTOOLS_SORT ( ch_bam )
 
@@ -29,5 +31,6 @@ workflow FINAL_QC {
 //    bam      = SAMTOOLS_SORT.out.bam           // channel: [ val(meta), [ bam ] ]
 //    bai      = SAMTOOLS_INDEX.out.bai          // channel: [ val(meta), [ bai ] ]
 //    csi      = SAMTOOLS_INDEX.out.csi          // channel: [ val(meta), [ csi ] ]
-    quast    = QUAST.out.results.view {item -> "quast: ${item}" }                // channel: [ val(meta), [ quast ] ]
+    quast    = QUAST.out.results.view {item -> "quast: ${item}" }
+    fastk    = FASTK_FASTK.out.hist.view {item -> "fastk: ${item}" }
 }

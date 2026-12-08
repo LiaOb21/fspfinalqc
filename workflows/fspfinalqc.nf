@@ -62,7 +62,7 @@ workflow FSPFINALQC {
     //
     FINAL_QC(
         POLISHING.out.pypolca_assembly,
-        POLISHING.out.samtools_fastq
+        ch_samplesheet
     )
 
     def ch_versions = channel.empty()
