@@ -131,13 +131,24 @@ workflow FINAL_QC {
     COVERAGEVIZ ( ch_coverageviz_input )
 
 
-    // // Join all per-sample final QC outputs by meta.id
-    // def ch_metrics_input = BUSCO_BUSCO.out.short_summaries_txt
-    //     .join(BUSCO_SPECIFIC.out.short_summaries_txt, by: 0)
-    //     .join(QUAST.out.results, by: 0)
-    //     .join(MERQURYFK_MERQURYFK.out.qv, by: 0)
-    //     .join(MERQURYFK_MERQURYFK.out.stats, by: 0)
-    //     .join(COVERAGEVIZ.out.summary, by: 0)
+    // Join all per-sample final QC outputs by meta.id
+    def ch_metrics_input = BUSCO_BUSCO.out.short_summaries_txt
+        .join(BUSCO_SPECIFIC.out.short_summaries_txt)
+        .join(QUAST.out.results)
+        .join(MERQURYFK_MERQURYFK.out.qv)
+        .join(MERQURYFK_MERQURYFK.out.stats)
+        .join(COVERAGEVIZ.out.summary)
+
+    EXTRACTASSEMBLYMETRICS( ch_metrics_input )
+
+    // Merge all per-sample rows into one CSV (collectFile handles the header)
+    def ch_all_metrics = EXTRACTASSEMBLYMETRICS.out.metrics_row.collectFile(
+        name: 'assembly_metrics.tsv',
+        keepHeader: true,
+        skip: 1,  // skip header in all but first file
+        sort: { it.name }, // sort by sample id
+        storeDir: "${params.outdir}/QC"
+    )
 
     emit:
     // TODO nf-core: edit emitted channels
@@ -151,4 +162,5 @@ workflow FINAL_QC {
     busco_specific = BUSCO_SPECIFIC.out.short_summaries_txt.view {item -> "busco_specific: ${item}" }
     bowtie_bam = BOWTIE2_ALIGN_CORRECTED.out.bam.view {item -> "bowtie_bam: ${item}" }
     pydamage_csv = PYDAMAGE_ANALYZE.out.csv.view {item -> "pydamage_csv: ${item}" }
+    assembly_metrics                                     = ch_all_metrics
 }
