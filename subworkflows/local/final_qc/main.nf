@@ -14,7 +14,7 @@ include { EXTRACTASSEMBLYMETRICS                           } from '../../../modu
 include { CREATE_PROJECT_YAML                              } from '../../../modules/local/createyml/main'
 include { SAMTOOLS_INDEX as SAMTOOLS_CSI                   } from '../../../modules/nf-core/samtools/index/main'
 include { BLOBTOOLKIT_CREATEBLOBDIR                        } from '../../../modules/local/blobtoolkit_create/main'
-
+include { BLOBTK_SNAIL                                     } from '../../../modules/nf-core/blobtk/snail/main'
 
 workflow FINAL_QC {
 
@@ -164,6 +164,17 @@ workflow FINAL_QC {
         .view { item -> "blobtoolkit_input: ${item}" } // to be removed
 
     BLOBTOOLKIT_CREATEBLOBDIR ( ch_blobtoolkit_input )
+
+    def ch_snail_input = corrected_fasta
+        .join(BUSCO_SPECIFIC.out.full_table)
+        .join(BLOBTOOLKIT_CREATEBLOBDIR.out.blobdir)
+        .multiMap { meta, fasta, busco, blobdir ->
+            fasta: [meta, fasta, busco]
+            blobdir: [meta, blobdir]
+        }
+
+    BLOBTK_SNAIL ( ch_snail_input.fasta, ch_snail_input.blobdir, params.blobtk_snail_format )
+
 
     emit:
     // TODO nf-core: edit emitted channels
