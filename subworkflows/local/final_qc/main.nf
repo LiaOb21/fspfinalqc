@@ -5,10 +5,11 @@ include { BUSCO_BUSCO                                      } from '../../../modu
 include { BUSCO_BUSCO as BUSCO_SPECIFIC                    } from '../../../modules/nf-core/busco/busco/main'
 include { BOWTIE2_BUILD as BOWTIE2_BUILD_CORRECTED         } from '../../../modules/nf-core/bowtie2/build/main'
 include { BOWTIE2_ALIGN as BOWTIE2_ALIGN_CORRECTED         } from '../../../modules/nf-core/bowtie2/align/main'
-//include { COVERAGEVIZ                                      } from '../../../modules/local/coverageviz/main'
-//include { EXTRACTASSEMBLYMETRICS                           } from '../../../modules/local/extractassemblymetrics/main'
-include { SAMTOOLS_INDEX                                      } from '../../../modules/nf-core/samtools/index/main'
-include { PYDAMAGE_ANALYZE                                  } from '../../../modules/nf-core/pydamage/analyze/main'
+include { SAMTOOLS_INDEX                                   } from '../../../modules/nf-core/samtools/index/main'
+include { PYDAMAGE_ANALYZE                                 } from '../../../modules/nf-core/pydamage/analyze/main'
+include { SAMTOOLS_COVERAGE                                } from '../../../modules/nf-core/samtools/coverage/main'
+include { COVERAGEVIZ                                      } from '../../../modules/local/coverageviz/main'
+include { EXTRACTASSEMBLYMETRICS                           } from '../../../modules/local/extractassemblymetrics/main'
 
 
 workflow FINAL_QC {
@@ -109,6 +110,23 @@ workflow FINAL_QC {
         .view { item -> "pydamage_input: ${item}" } // to be removed
 
     PYDAMAGE_ANALYZE ( ch_pydamage_input )
+
+    def ch_samtools_coverage_input_bam = BOWTIE2_ALIGN_CORRECTED.out.bam
+        .join( SAMTOOLS_INDEX.out.index )
+
+    SAMTOOLS_COVERAGE (
+        ch_samtools_coverage_input_bam,
+        [ [:], [], [] ]    // fasta, fai: only needed for CRAM
+    )
+
+
+    // // Join all per-sample final QC outputs by meta.id
+    // def ch_metrics_input = BUSCO_BUSCO.out.short_summaries_txt
+    //     .join(BUSCO_SPECIFIC.out.short_summaries_txt, by: 0)
+    //     .join(QUAST.out.results, by: 0)
+    //     .join(MERQURYFK_MERQURYFK.out.qv, by: 0)
+    //     .join(MERQURYFK_MERQURYFK.out.stats, by: 0)
+    //     .join(COVERAGEVIZ.out.summary, by: 0)
 
     emit:
     // TODO nf-core: edit emitted channels
