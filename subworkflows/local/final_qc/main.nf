@@ -11,6 +11,9 @@ include { SAMTOOLS_COVERAGE                                } from '../../../modu
 include { SAMTOOLS_FLAGSTAT                                } from '../../../modules/nf-core/samtools/flagstat/main'
 include { COVERAGEVIZ                                      } from '../../../modules/local/coverageviz/main'
 include { EXTRACTASSEMBLYMETRICS                           } from '../../../modules/local/extractassemblymetrics/main'
+include { CREATE_PROJECT_YAML                              } from '../../../modules/local/createyml/main'
+include { SAMTOOLS_INDEX as SAMTOOLS_CSI                   } from '../../../modules/nf-core/samtools/index/main'
+include { BLOBTOOLKIT_CREATEBLOBDIR                        } from '../../../modules/local/blobtoolkit_create/main'
 
 
 workflow FINAL_QC {
@@ -130,7 +133,6 @@ workflow FINAL_QC {
 
     COVERAGEVIZ ( ch_coverageviz_input )
 
-
     // Join all per-sample final QC outputs by meta.id
     def ch_metrics_input = BUSCO_BUSCO.out.short_summaries_txt
         .join(BUSCO_SPECIFIC.out.short_summaries_txt)
@@ -149,6 +151,19 @@ workflow FINAL_QC {
         sort: { it.name }, // sort by sample id
         storeDir: "${params.outdir}/QC"
     )
+
+    CREATE_PROJECT_YAML ( corrected_fasta )
+    SAMTOOLS_CSI ( BOWTIE2_ALIGN_CORRECTED.out.bam )
+
+    def ch_blobtoolkit_input = corrected_fasta
+        .join(BOWTIE2_ALIGN_CORRECTED.out.bam)
+        .join(BUSCO_SPECIFIC.out.full_table)
+        .join(CREATE_PROJECT_YAML.out.yaml)
+        .join(SAMTOOLS_CSI.out.index)
+        .map { meta, fasta, bam, busco, yaml, index -> [meta, fasta, bam, busco, yaml, index] }
+        .view { item -> "blobtoolkit_input: ${item}" } // to be removed
+
+    BLOBTOOLKIT_CREATEBLOBDIR ( ch_blobtoolkit_input )
 
     emit:
     // TODO nf-core: edit emitted channels
