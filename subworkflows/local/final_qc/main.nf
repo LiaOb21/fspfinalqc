@@ -22,7 +22,13 @@ workflow FINAL_QC {
 
     FASTK_FASTK ( samplesheet_reads )
 
-//    SAMTOOLS_SORT ( ch_bam )
+    def ch_merqury_input = FASTK_FASTK.out.hist
+        .join( FASTK_FASTK.out.ktab )
+        .join( corrected_fasta )
+        .map { meta, hist, ktab, fasta -> [meta, hist, ktab, fasta, []] }
+        .view { item -> "merqury_input: ${item}" } // to be removed
+
+    MERQURYFK_MERQURYFK ( ch_merqury_input, [[:],[]], [[:],[]] )
 
 //    SAMTOOLS_INDEX ( SAMTOOLS_SORT.out.bam )
 
@@ -33,4 +39,5 @@ workflow FINAL_QC {
 //    csi      = SAMTOOLS_INDEX.out.csi          // channel: [ val(meta), [ csi ] ]
     quast    = QUAST.out.results.view {item -> "quast: ${item}" }
     fastk    = FASTK_FASTK.out.hist.view {item -> "fastk: ${item}" }
+    merqury  = MERQURYFK_MERQURYFK.out.stats.view {item -> "merqury: ${item}" }
 }
