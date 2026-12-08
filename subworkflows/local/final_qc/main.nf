@@ -1,0 +1,33 @@
+include { QUAST                                            } from '../../../modules/nf-core/quast/main'
+include { FASTK_FASTK                                      } from '../../../modules/nf-core/fastk/fastk/main'
+include { MERQURYFK_MERQURYFK                              } from '../../../modules/nf-core/merquryfk/merquryfk/main'
+include { BUSCO_BUSCO                                      } from '../../../modules/nf-core/busco/busco/main'
+include { BUSCO_BUSCO as BUSCO_SPECIFIC                    } from '../../../modules/nf-core/busco/busco/main'
+include { BOWTIE2_BUILD                                    } from '../../../modules/nf-core/bowtie2/build/main'
+include { BOWTIE2_ALIGN                                    } from '../../../modules/nf-core/bowtie2/align/main'
+//include { COVERAGEVIZ                                      } from '../../../modules/local/coverageviz/main'
+//include { EXTRACTASSEMBLYMETRICS                           } from '../../../modules/local/extractassemblymetrics/main'
+include { PYDAMAGE_ANALYZE                                  } from '../../../modules/nf-core/pydamage/analyze/main'
+
+
+workflow FINAL_QC {
+
+    take:
+    corrected_fasta
+    samtools_filtered_reads
+
+    main:
+
+    QUAST ( corrected_fasta, [ [], [] ], [ [], [] ] )
+
+//    SAMTOOLS_SORT ( ch_bam )
+
+//    SAMTOOLS_INDEX ( SAMTOOLS_SORT.out.bam )
+
+    emit:
+    // TODO nf-core: edit emitted channels
+//    bam      = SAMTOOLS_SORT.out.bam           // channel: [ val(meta), [ bam ] ]
+//    bai      = SAMTOOLS_INDEX.out.bai          // channel: [ val(meta), [ bai ] ]
+//    csi      = SAMTOOLS_INDEX.out.csi          // channel: [ val(meta), [ csi ] ]
+    quast    = QUAST.out.results.view {item -> "quast: ${item}" }                // channel: [ val(meta), [ quast ] ]
+}

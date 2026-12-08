@@ -10,6 +10,7 @@ include { softwareVersionsToYAML           } from '../subworkflows/nf-core/utils
 include { methodsDescriptionText           } from '../subworkflows/local/utils_nfcore_fspfinalqc_pipeline'
 include { DECONTAMINATED_CONTIG_EXTRACTION } from '../subworkflows/local/decontaminated_contig_extraction/main'
 include { POLISHING                        } from '../subworkflows/local/polishing/main'
+include { FINAL_QC                         } from '../subworkflows/local/final_qc/main'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -54,6 +55,14 @@ workflow FSPFINALQC {
         ch_samplesheet_reads_fasta,
         DECONTAMINATED_CONTIG_EXTRACTION.out.decontaminated_bed,
         DECONTAMINATED_CONTIG_EXTRACTION.out.decontaminated_fasta
+    )
+
+    //
+    // SUBWORKFLOW: Run final QC
+    //
+    FINAL_QC(
+        POLISHING.out.pypolca_assembly,
+        POLISHING.out.samtools_fastq
     )
 
     def ch_versions = channel.empty()
