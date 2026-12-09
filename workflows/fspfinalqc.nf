@@ -3,14 +3,14 @@
     IMPORT MODULES / SUBWORKFLOWS / FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
+include { DECONTAMINATED_CONTIG_EXTRACTION } from '../subworkflows/local/decontaminated_contig_extraction/main'
+include { POLISHING                        } from '../subworkflows/local/polishing/main'
+include { FINAL_QC                         } from '../subworkflows/local/final_qc/main'
 include { MULTIQC                          } from '../modules/nf-core/multiqc/main'
 include { paramsSummaryMap                 } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc             } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML           } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText           } from '../subworkflows/local/utils_nfcore_fspfinalqc_pipeline'
-include { DECONTAMINATED_CONTIG_EXTRACTION } from '../subworkflows/local/decontaminated_contig_extraction/main'
-include { POLISHING                        } from '../subworkflows/local/polishing/main'
-include { FINAL_QC                         } from '../subworkflows/local/final_qc/main'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
