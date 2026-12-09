@@ -219,7 +219,7 @@
         },
         "samtools_view_extra_args": {
             "type": "string",
-            "default": "-F 2304 -q 30 -f 2"
+            "default": "-F 2304 -q 20 -f 2"
         },
         "pypolca_extra_args": {
             "type": "string",
