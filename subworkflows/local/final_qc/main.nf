@@ -178,7 +178,7 @@ workflow FINAL_QC {
 
     emit:
     merqury_images  = MERQURYFK_MERQURYFK.out.images.view {item -> "merqury: ${item}" }
-    pydamage_plots = PYDAMAGE_ANALYZE.out.plots.view {item -> "pydamage_plots: ${item}" }
+    pydamage_csv = PYDAMAGE_ANALYZE.out.csv.view {item -> "pydamage_csv: ${item}" }
     coverageviz_plots = COVERAGEVIZ.out.png.view {item -> "coverageviz_plots: ${item}" }
     assembly_metrics = ch_all_metrics
     snail_plots = BLOBTK_SNAIL.out.images.view {item -> "snail_plots: ${item}" }

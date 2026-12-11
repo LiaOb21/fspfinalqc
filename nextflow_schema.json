@@ -279,8 +279,7 @@
             "default": "--offline"
         },
         "pydamage_extra_args": {
-            "type": "string",
-            "default": "--plot"
+            "type": "string"
         },
         "blobtk_snail_format": {
             "type": "string",
