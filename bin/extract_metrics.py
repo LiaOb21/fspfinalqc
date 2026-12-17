@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 # Author: @LiaOb21
-# Date: 23-07-2026
+# Date: 17-12-2026
 # Description: This script collects the metrics from the various final QC outputs of the selected best assembly for each sample and puts them in a single table.
 # Originally written for LiaOb21/FSP_assembly_benchmarking: https://github.com/LiaOb21/FSP_assembly_benchmarking/blob/main/workflow/scripts/post_workflow/extract_metrics.py
+# adapted for RBGKew/fspassemblypipeline
+# Further adapted for RBGKew/fspfinalqc: the script doesn't record reads_type, kmer_strategy, and assembler here, as these info are not recorded in the meta of the samples.
+
 
 import pandas as pd
 import re
@@ -225,9 +228,6 @@ def main():
         description='Extract assembly metrics for a single sample'
     )
     parser.add_argument('--sample-id',            required=True)
-    parser.add_argument('--reads-type',           required=True)
-    parser.add_argument('--kmer-strategy',        required=True)
-    parser.add_argument('--assembler',            required=True)
     parser.add_argument('--polisher',             default='pypolca')
     parser.add_argument('--busco-general',        required=True)
     parser.add_argument('--busco-specific',       required=True)
@@ -254,9 +254,6 @@ def main():
     # Build a single flat row — meta fields first, then metrics
     row = {
         'sample_id':        args.sample_id,
-        'reads_type':       args.reads_type,
-        'kmer_strategy':    args.kmer_strategy,
-        'assembler':        args.assembler,
         'polisher':         args.polisher,
         'lineage_general':  lineage_general,
         'lineage_specific': lineage_specific,

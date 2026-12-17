@@ -27,7 +27,6 @@ process COVERAGEVIZ {
         ${samtools_coverage_output} \\
         ${prefix}_coverage_plot.png \\
         --sample ${meta.id} \\
-        --assembler "reads type: ${meta.reads_type}, kmer strategy: ${meta.kmer_strategy}, assembler: ${meta.assembler}, polisher: pypolca" \\
         --flagstat ${samtools_flagstats_output} \\
         --summary ${prefix}_coverage_summary.txt > ${prefix}-coverageviz.log 2>&1
     """

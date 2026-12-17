@@ -25,9 +25,6 @@ process EXTRACTASSEMBLYMETRICS {
     """
     extract_metrics.py \\
         --sample-id ${meta.id} \\
-        --reads-type ${meta.reads_type} \\
-        --kmer-strategy ${meta.kmer_strategy} \\
-        --assembler ${meta.assembler} \\
         --polisher pypolca \\
         --busco-general ${busco_general} \\
         --busco-specific ${busco_specific} \\

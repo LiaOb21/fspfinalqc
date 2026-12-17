@@ -4,6 +4,9 @@
 # Date: 30-04-2026
 # Description: This script takes the output of samtools coverage and flagstats and produces a summary plus a figure based on these data
 # Originally written for LiaOb21/FSP_assembly_benchmarking: https://github.com/LiaOb21/FSP_assembly_benchmarking/blob/main/workflow/scripts/coverage_visualisation.py
+# adapted for RBGKew/fspassemblypipeline
+# Further adapted for RBGKew/fspfinalqc: the script doesn't record reads_type, kmer_strategy, and assembler here, as these info are not recorded in the meta of the samples.
+
 
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -58,7 +61,7 @@ def parse_flagstat(flagstat_file):
 
     return mapping_stats
 
-def create_coverage_plots(coverage_file, output_file, sample_name, assembler_name, flagstat_file=None):
+def create_coverage_plots(coverage_file, output_file, sample_name, flagstat_file=None):
     """
     Create comprehensive coverage visualization plots with 6 subplots.
 
@@ -66,7 +69,6 @@ def create_coverage_plots(coverage_file, output_file, sample_name, assembler_nam
         coverage_file (str): Path to samtools coverage output file
         output_file (str): Path for output PNG file
         sample_name (str): Name of the sample
-        assembler_name (str): Name of the assembler
         flagstat_file (str, optional): Path to flagstat file for mapping statistics
 
     Returns:
@@ -127,7 +129,7 @@ def create_coverage_plots(coverage_file, output_file, sample_name, assembler_nam
 
     # ==================== PRINT SUMMARY STATISTICS ====================
 
-    print(f"\n=== Coverage Summary for {sample_name} ({assembler_name}) ===")
+    print(f"\n=== Coverage Summary for {sample_name} ===")
     print(f"Total contigs: {len(coverage_data):,}")
     print(f"Contigs < 250bp: {small_contigs_count:,} ({small_contigs_pct:.1f}%)")
     print(f"Total bases: {total_bases:,}")
@@ -155,7 +157,7 @@ def create_coverage_plots(coverage_file, output_file, sample_name, assembler_nam
 
     # Create 2x3 subplot grid
     fig, axes = plt.subplots(2, 3, figsize=(18, 12))
-    fig.suptitle(f'Coverage Analysis - {sample_name} ({assembler_name})',
+    fig.suptitle(f'Coverage Analysis - {sample_name}',
                 fontsize=16, fontweight='bold')
 
     # Plot 1: Coverage distribution histogram (top-left)
@@ -469,7 +471,6 @@ Max Reads per Contig: {coverage_data['numreads'].max():,}
     # Prepare comprehensive statistics dictionary for summary file
     stats_dict = {
         'sample': sample_name,
-        'assembler': assembler_name,
         'total_contigs': len(coverage_data),
         'contigs_under_250bp': small_contigs_count,
         'contigs_under_250bp_percent': small_contigs_pct,
@@ -510,7 +511,6 @@ def main():
     parser.add_argument('coverage_file', help='Input coverage file (samtools coverage output)')
     parser.add_argument('output_file', help='Output plot file (PNG/PDF)')
     parser.add_argument('--sample', default='Sample', help='Sample name')
-    parser.add_argument('--assembler', default='Assembler', help='Assembler name')
     parser.add_argument('--flagstat', help='Optional flagstat file for mapping statistics')
     parser.add_argument('--summary', help='Output summary file path')  # Add this line
 
@@ -518,7 +518,7 @@ def main():
 
     # Create the visualization
     stats = create_coverage_plots(args.coverage_file, args.output_file,
-                                 args.sample, args.assembler, args.flagstat)
+                                 args.sample, args.flagstat)
 
     # Use provided summary file path or generate one
     if args.summary:
@@ -528,7 +528,7 @@ def main():
 
     # Save summary file
     with open(summary_file, 'w') as f:
-        f.write(f"Coverage Analysis Summary - {args.sample} ({args.assembler})\n")
+        f.write(f"Coverage Analysis Summary - {args.sample}\n")
         f.write("=" * 60 + "\n\n")
         for key, value in stats.items():
             if isinstance(value, float):
