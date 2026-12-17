@@ -3,12 +3,14 @@
     IMPORT MODULES / SUBWORKFLOWS / FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
+include { DECONTAMINATED_CONTIG_EXTRACTION } from '../subworkflows/local/decontaminated_contig_extraction/main'
+include { POLISHING                        } from '../subworkflows/local/polishing/main'
+include { FINAL_QC                         } from '../subworkflows/local/final_qc/main'
 include { MULTIQC                          } from '../modules/nf-core/multiqc/main'
 include { paramsSummaryMap                 } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc             } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML           } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText           } from '../subworkflows/local/utils_nfcore_fspfinalqc_pipeline'
-include { DECONTAMINATED_CONTIG_EXTRACTION } from '../subworkflows/local/decontaminated_contig_extraction/main'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -37,12 +39,30 @@ workflow FSPFINALQC {
     ch_samplesheet_busco_btk.view   { item -> "busco_btk:   ${item}" } // to be removed
     ch_samplesheet_btk_plots.view   { item -> "btk_plots:   ${item}" } // to be removed
 
-        //
+    //
     // SUBWORKFLOW: Extract decontaminated contigs
     //
     DECONTAMINATED_CONTIG_EXTRACTION(
         ch_samplesheet_busco_btk,
         ch_samplesheet_fasta
+    )
+
+    //
+    // SUBWORKFLOW: Run polishing
+    //
+    POLISHING(
+        ch_samplesheet_fasta,
+        ch_samplesheet_reads_fasta,
+        DECONTAMINATED_CONTIG_EXTRACTION.out.decontaminated_bed,
+        DECONTAMINATED_CONTIG_EXTRACTION.out.decontaminated_fasta
+    )
+
+    //
+    // SUBWORKFLOW: Run final QC
+    //
+    FINAL_QC(
+        POLISHING.out.pypolca_assembly,
+        ch_samplesheet
     )
 
     def ch_versions = channel.empty()
