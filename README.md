@@ -28,6 +28,7 @@
 3. Pypolca is used to do base correction using only reads mapping to the decontaminated contigs
 4. Quality assessment, coverage analysis, and degradation assessment are performed
 
+![logos](docs/images/FSP_logos.png)
 ![metromap](docs/images/fspfinalqc_metro_map_animated.svg)
 
 > In case the image above doesn't load, please have a look at the [static version](docs/images/fspfinalqc_metro_map_static.svg).
