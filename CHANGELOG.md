@@ -9,6 +9,10 @@ Initial release of nf-core/fspfinalqc, created with the [nf-core](https://nf-co.
 
 ### `Added`
 
+- 04/12/2026 - extract contigs subworkflow added
+- 07/12/2026 - adding bed generation to extract contigs
+- 17/12/2026b - added polishing and QC subworkflows
+
 ### `Fixed`
 
 ### `Dependencies`

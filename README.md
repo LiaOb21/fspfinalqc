@@ -1,7 +1,7 @@
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/nf-core-fspfinalqc_logo_dark.png">
-    <img alt="nf-core/fspfinalqc" src="docs/images/nf-core-fspfinalqc_logo_light.png">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/rbgkew-fspfinalqc_logo_dark.png">
+    <img alt="nf-core/fspfinalqc" src="docs/images/rbgkew-fspfinalqc_logo_ligth.png">
   </picture>
 </h1>
 
@@ -21,17 +21,16 @@
 
 ## Introduction
 
-**nf-core/fspfinalqc** is a bioinformatics pipeline that ...
+**RBGKew/fspfinalqc** is a bioinformatics pipeline that performs the quality assessment of the assemblies obtained with [RBGKew/fspassemblypipeline](https://github.com/RBGKew/fspassemblypipeline) and processed with blobtools according to the Fungarium Sequencing Project protocol.
 
-<!-- TODO nf-core:
-   Complete this sentence with a 2-3 sentence summary of what types of data the pipeline ingests, a brief overview of the
-   major pipeline sections and the types of output it produces. You're giving an overview to someone new
-   to nf-core here, in 15-20 seconds. For an example, see https://github.com/nf-core/rnaseq/blob/master/README.md#introduction
--->
+1. Contigs belonging to the target species are extracted from the contaminated assembly
+2. Reads are mapped back and only those mapping on decontaminated contigs are kept
+3. Pypolca is used to do base correction using only reads mapping to the decontaminated contigs
+4. Quality assessment, coverage analysis, and degradation assessment are performed
 
-<!-- TODO nf-core: Include a figure that guides the user through the major workflow steps. Many nf-core
-     workflows use the "tube map" design for that. See https://nf-co.re/docs/community/brand/workflow-schematics#examples for examples.   -->
-<!-- TODO nf-core: Fill in short bullet-pointed list of the default steps in the pipeline -->2. Present QC for raw reads ([`MultiQC`](http://multiqc.info/))
+![metromap](docs/images/fspfinalqc_metro_map_animated.svg)
+
+> In case the image above doesn't load, please have a look at the [static version](docs/images/fspfinalqc_metro_map_static.svg).
 
 ## Usage
 
