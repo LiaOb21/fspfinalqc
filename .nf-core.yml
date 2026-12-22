@@ -2,6 +2,8 @@ lint:
   files_exist:
     - conf/igenomes.config
     - conf/igenomes_ignored.config
+  multiqc_config: false
+  included_configs: false
 nf_core_version: 4.2.2
 repository_type: pipeline
 template:
