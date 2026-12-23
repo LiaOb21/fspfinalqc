@@ -78,7 +78,7 @@ For more details about the output files and reports, please refer to the
 
 ## Credits
 
-nf-core/fspfinalqc was originally written by LiaOb21.
+nf-core/fspfinalqc was originally written by LiaOb21 and NiallG1.
 
 We thank the following people for their extensive assistance in the development of this pipeline:
 
