@@ -2,12 +2,13 @@ lint:
   files_exist:
     - conf/igenomes.config
     - conf/igenomes_ignored.config
+  multiqc_config: false
+  included_configs: false
 nf_core_version: 4.2.2
 repository_type: pipeline
 template:
   author: LiaOb21
-  description: This pipeline quality assesses and analyses the decontaminated assemblies
-    of the Fungarium Sequencing Project
+  description: This pipeline quality assesses and analyses the decontaminated assemblies of the Fungarium Sequencing Project
   force: false
   is_nfcore: true
   name: fspfinalqc
@@ -17,4 +18,4 @@ template:
     - igenomes
     - fastqc
     - gpu
-  version: 1.0.0dev
+  version: 1.0.0
